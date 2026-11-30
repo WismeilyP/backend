@@ -19,6 +19,13 @@ export class InventarioService {
     return this.inventarioRepository.save(nuevoItem);
   }
 
+ // 👇 NUEVO MÉTODO AÑADIDO PARA GUARDAR LAS EDICIONES
+  async update(id: string, itemData: Partial<InventoryItem>): Promise<any> {
+    // Actualiza los campos enviados (incluyendo marca, merma, nombre, etc)
+    await this.inventarioRepository.update(id, itemData);
+    // Retorna el ítem ya actualizado
+    return this.inventarioRepository.findOneBy({ id: id as any });
+  }
   async remove(id: string): Promise<void> {
     await this.inventarioRepository.delete(id);
   }

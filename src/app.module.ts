@@ -27,21 +27,30 @@ import { PublishedMenu } from './recetas/published-menu.entity.js';
     ConfigModule.forRoot({
       isGlobal: true,
     }),
-    
+
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
       useFactory: (config: ConfigService) => ({
         type: 'postgres',
         host: config.get<string>('DB_HOST') || 'localhost',
-        port: config.get<number>('DB_PORT') || 5432,
+        port: Number(config.get<string>('DB_PORT')) || 5432,
         username: config.get<string>('DB_USER') || 'postgres',
         password: config.get<string>('DB_PASSWORD') || '123456',
         database: config.get<string>('DB_NAME') || 'cocina_funcional_bd',
-        // ¡TODAS LAS ENTIDADES REGISTRADAS AQUÍ!
-        // Adentro del TypeOrmModule.forRootAsync...
-        entities: [InventoryItem, MasterDish, DishFormula, Purchase, PurchasedPlan, ScheduledProduct, CommercialPlan, PublishedMenu], // <- Entidad agregada
-        synchronize: false, 
+        // DB_SSL=true para Neon (nube). DB_SSL=false o sin definir para localhost.
+        ssl: config.get<string>('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
+        entities: [
+          InventoryItem,
+          MasterDish,
+          DishFormula,
+          Purchase,
+          PurchasedPlan,
+          ScheduledProduct,
+          CommercialPlan,
+          PublishedMenu,
+        ],
+        synchronize: false,
       }),
     }),
     InventarioModule,

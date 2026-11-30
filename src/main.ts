@@ -3,15 +3,14 @@ import { AppModule } from './app.module.js';
 import * as express from 'express';
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
-  
-  // Habilitar CORS para que el frontend se pueda comunicar
+  // bodyParser: false evita que Nest registre su parser de 100 KB por defecto.
+  // Así el límite de abajo sí aplica a las imágenes en base64.
+  const app = await NestFactory.create(AppModule, { bodyParser: false });
+
   app.enableCors();
 
-  // NUEVO: Aumentar el límite de peso para aceptar las imágenes en Base64
-  app.use(express.json({ limit: '50mb' }));
-  app.use(express.urlencoded({ limit: '50mb', extended: true }));
-
+  app.use(express.json({ limit: '15mb' }));
+  app.use(express.urlencoded({ limit: '15mb', extended: true }));
 
   await app.listen(3000);
 }

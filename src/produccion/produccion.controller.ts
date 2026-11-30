@@ -125,7 +125,9 @@ export class ProduccionController {
     return this.produccionService.obtenerBibliotecaCompleta();
   }
 
-  // --- RUTAS DE GESTIÓN DE BIBLIOTECA ---
+
+
+  // --- RUTAS DE GESTIÓN DE BIBLIOTECA Y CONSTRUCTOR DE RECETAS (PUNTOS 4 Y 5) ---
   @Get('menus/preparaciones')
   obtenerPreparaciones() {
     return this.produccionService.obtenerPreparaciones();
@@ -136,9 +138,29 @@ export class ProduccionController {
     return this.produccionService.guardarPreparacion(data);
   }
 
+  @Get('menus/recetas-estandar')
+  obtenerRecetasEstandar() {
+    return this.produccionService.obtenerRecetasEstandar();
+  }
+
+  @Post('menus/recetas-estandar')
+  guardarRecetaEstandar(@Body() data: any) {
+    return this.produccionService.guardarRecetaEstandar(data);
+  }
+
+  @Delete('menus/recetas-estandar/:id')
+  eliminarRecetaEstandar(@Param('id') id: string) {
+    return this.produccionService.eliminarRecetaEstandar(id);
+  }
+
   @Post('menus/platos')
   guardarPlatoMaestro(@Body() data: any) {
     return this.produccionService.guardarPlatoMaestro(data);
+  }
+
+  @Delete('menus/platos/:id')
+  eliminarPlatoMaestro(@Param('id') id: string) {
+    return this.produccionService.eliminarPlatoMaestro(id);
   }
 
   @Post('menus/reglas')
@@ -150,6 +172,7 @@ export class ProduccionController {
   eliminarRegla(@Param('id') id: string) {
     return this.produccionService.eliminarRegla(Number(id));
   }
+
 
   @Get('menus/categorias')
   obtenerCategorias() {
@@ -179,6 +202,10 @@ export class ProduccionController {
   ) {
     return this.produccionService.obtenerMenuProcesadoCliente(tagPlan, fecha, Number(perfilId));
   }
+
+
+
+  
   
   // --- RUTAS DE CICLOS DE MENÚS (CARTELERA) ---
   @Get('menus/ciclos')
@@ -244,9 +271,36 @@ export class ProduccionController {
     return this.produccionService.obtenerDashboardLogistica(fecha);
   }
 
-  @Post('logistica/compras/crear')
+  // --- RUTAS DE PROVEEDORES (PERSISTENCIA EN POSTGRESQL) ---
+  @Get('logistica/proveedores')
+  obtenerProveedores() {
+    return this.produccionService.obtenerProveedores();
+  }
+
+  @Post('logistica/proveedores/crear')
+  crearProveedor(@Body() data: any) {
+    return this.produccionService.crearProveedor(data);
+  }
+
+  @Put('logistica/proveedores/:id')
+  actualizarProveedor(@Param('id') id: string, @Body() data: any) {
+    return this.produccionService.actualizarProveedor(id, data);
+  }
+
+  
+@Post('logistica/compras/crear')
   crearOrdenCompra(@Body() data: any) {
     return this.produccionService.crearOrdenCompra(data);
+  }
+
+  @Put('logistica/compras/:id')
+  actualizarOrdenCompra(@Param('id') id: string, @Body() data: any) {
+    return this.produccionService.actualizarOrdenCompra(Number(id), data);
+  }
+
+  @Delete('logistica/compras/:id')
+  eliminarOrdenCompra(@Param('id') id: string) {
+    return this.produccionService.eliminarOrdenCompra(Number(id)); 
   }
 
   @Post('logistica/compras/:id/recibir')
