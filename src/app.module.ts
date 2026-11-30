@@ -19,7 +19,6 @@ import { ScheduledProduct } from './produccion/scheduled-product.entity.js';
 import { ProduccionModule } from './produccion/produccion.module.js';
 
 import { CommercialPlan } from './recetas/commercial-plan.entity.js';
-
 import { PublishedMenu } from './recetas/published-menu.entity.js';
 
 @Module({
@@ -31,27 +30,40 @@ import { PublishedMenu } from './recetas/published-menu.entity.js';
     TypeOrmModule.forRootAsync({
       imports: [ConfigModule],
       inject: [ConfigService],
-      useFactory: (config: ConfigService) => ({
-        type: 'postgres',
-        host: config.get<string>('DB_HOST') || 'localhost',
-        port: Number(config.get<string>('DB_PORT')) || 5432,
-        username: config.get<string>('DB_USER') || 'postgres',
-        password: config.get<string>('DB_PASSWORD') || '123456',
-        database: config.get<string>('DB_NAME') || 'cocina_funcional_bd',
-        // DB_SSL=true para Neon (nube). DB_SSL=false o sin definir para localhost.
-        ssl: config.get<string>('DB_SSL') === 'true' ? { rejectUnauthorized: false } : false,
-        entities: [
-          InventoryItem,
-          MasterDish,
-          DishFormula,
-          Purchase,
-          PurchasedPlan,
-          ScheduledProduct,
-          CommercialPlan,
-          PublishedMenu,
-        ],
-        synchronize: false,
-      }),
+      useFactory: (config: ConfigService) => {
+        const host = config.get<string>('DB_HOST') || 'localhost';
+        const databaseUrl = config.get<string>('DATABASE_URL') || '';
+        const dbSsl = config.get<string>('DB_SSL');
+
+        const usarSsl =
+          dbSsl === 'false'
+            ? false
+            : dbSsl === 'true' ||
+              config.get<string>('RENDER') === 'true' ||
+              host.includes('neon.tech') ||
+              databaseUrl.includes('neon.tech');
+
+        return {
+          type: 'postgres',
+          host,
+          port: Number(config.get<string>('DB_PORT')) || 5432,
+          username: config.get<string>('DB_USER') || 'postgres',
+          password: config.get<string>('DB_PASSWORD') || '123456',
+          database: config.get<string>('DB_NAME') || 'cocina_funcional_bd',
+          ssl: usarSsl ? { rejectUnauthorized: false } : false,
+          entities: [
+            InventoryItem,
+            MasterDish,
+            DishFormula,
+            Purchase,
+            PurchasedPlan,
+            ScheduledProduct,
+            CommercialPlan,
+            PublishedMenu,
+          ],
+          synchronize: false,
+        };
+      },
     }),
     InventarioModule,
     RecetasModule,
